@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dapur Ainin AI - Asisten Resep Kue</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(160deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
+            color: #0c4a6e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px;
+        }
+        .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 18px; }
+        .navbar { display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: #0369a1; cursor: pointer; }
+        .brand-icon { background: rgba(255, 255, 255, 0.75); border: 1px solid #38bdf8; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; border-radius: 20px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; background: rgba(255, 255, 255, 0.5); color: #0369a1; transition: 0.2s; }
+        .tab-btn.active { background: #0284c7; color: #ffffff; }
+        .hero h1 { font-family: Georgia, serif; font-size: 32px; line-height: 1.2; color: #0c4a6e; margin-bottom: 12px; }
+        .hero p { font-size: 14px; line-height: 1.6; color: #075985; margin-bottom: 22px; }
+        .cta-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+        .btn-primary { background: #0284c7; color: #ffffff; border: none; padding: 14px 20px; border-radius: 25px; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); transition: 0.2s; }
+        .btn-primary:hover { background: #0369a1; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.7); color: #0369a1; border: 1px solid #38bdf8; padding: 12px 20px; border-radius: 25px; font-weight: 600; font-size: 14px; cursor: pointer; text-align: center; transition: 0.2s; }
+        .btn-secondary:hover { background: #ffffff; }
+        .quick-section span { display: block; font-size: 12px; color: #0369a1; font-weight: 600; margin-bottom: 8px; }
+        .chips { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+        .chip { background: rgba(255, 255, 255, 0.8); border: 1px solid #7dd3fc; color: #0c4a6e; padding: 9px 15px; border-radius: 18px; font-size: 12.5px; cursor: pointer; text-align: left; transition: 0.2s; }
+        .chip:hover { background: #ffffff; border-color: #0284c7; transform: translateX(3px); }
+        .workspace { background: #ffffff; color: #1e293b; border-radius: 18px; padding: 20px; box-shadow: 0 10px 25px rgba(2, 132, 199, 0.15); border: 1px solid #bae6fd; }
+        .workspace-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .btn-back { background: #e0f2fe; color: #0369a1; border: none; padding: 6px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .status-bar { font-size: 12px; color: #0284c7; font-weight: 600; margin-bottom: 8px; }
+        textarea { width: 100%; height: 100px; padding: 12px; border: 1.5px solid #bae6fd; border-radius: 12px; font-family: inherit; font-size: 14px; background: #f0f9ff; color: #0f172a; resize: none; margin-bottom: 12px; }
+        .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-act { flex: 1; padding: 11px 10px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; color: white; min-width: 110px; }
+        .btn-vn { background: #e11d48; }
+        .btn-vn.recording { background: #881337; }
+        .btn-resep { background: #0284c7; }
+        .btn-gambar { background: #0ea5e9; }
+        #output { margin-top: 16px; padding: 14px; background: #f0f9ff; border-left: 4px solid #0284c7; border-radius: 10px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; display: none; color: #0f172a; }
+        #output img { width: 100%; border-radius: 10px; margin-top: 10px; display: block; }
+        .catalog-card { background: rgba(255, 255, 255, 0.8); border: 1px solid #7dd3fc; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+        .catalog-card h3 { font-size: 15px; color: #0369a1; margin-bottom: 6px; }
+        .catalog-card p { font-size: 13px; color: #0c4a6e; line-height: 1.5; }
+        .hidden { display: none; }
+        .footer { text-align: center; font-size: 11.5px; color: #0369a1; font-weight: 500; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="navbar">
+        <div class="brand" onclick="bukaHalaman('beranda')">
+            <div class="brand-icon">🧁</div>
+            <span>Dapur Ainin AI</span>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tabBeranda" onclick="bukaHalaman('beranda')">Beranda</button>
+            <button class="tab-btn" id="tabAsisten" onclick="bukaHalaman('asisten')">Tanya Chef AI</button>
+            <button class="tab-btn" id="tabPanduan" onclick="bukaHalaman('panduan')">Panduan &amp; Bahan</button>
+        </div>
+    </div>
+
+    <div id="viewBeranda">
+        <div class="hero">
+            <h1>Tanya apa saja soal resep kue</h1>
+            <p>Mulai dari takaran bahan, langkah pembuatan, tips anti-bantat, hingga ilustrasi gambar kue. Gunakan suara (VN) atau ketik langsung.</p>
+            <div class="cta-group">
+                <button class="btn-primary" onclick="bukaHalaman('asisten')">Mulai tanya Chef AI &rarr;</button>
+                <button class="btn-secondary" onclick="bukaHalaman('panduan')">Lihat panduan takaran dasar</button>
+            </div>
+            <div class="quick-section">
+                <span>Coba tanyakan langsung:</span>
+                <div class="chips">
+                    <button class="chip" onclick="pilihContoh('Buatkan resep brownies kukus cokelat lumer tanpa mixer')">Buatkan resep brownies kukus cokelat lumer?</button>
+                    <button class="chip" onclick="pilihContoh('Kenapa bolu kukus saya bantat dan tidak mau mekar?')">Kenapa bolu kukus sering bantat dan tidak mekar?</button>
+                    <button class="chip" onclick="pilihContoh('Buat gambar: Kue ulang tahun cokelat stroberi cantik dengan krim vanilla')">Buat gambar: Kue ulang tahun cokelat stroberi?</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewAsisten" class="hidden">
+        <div class="workspace">
+            <div class="workspace-header">
+                <strong style="font-size: 15px; color: #0369a1;">👩‍🍳 Ruang Chef AI</strong>
+                <button class="btn-back" onclick="bukaHalaman('beranda')">&larr; Kembali</button>
+            </div>
+            <div class="status-bar" id="status">Status: Siap membantu di dapur</div>
+            <textarea id="promptInput" placeholder="Sebutkan bahan kue lewat VN atau ketik pertanyaanmu di sini..."></textarea>
+            <div class="action-row">
+                <button class="btn-act btn-vn" id="btnMic" onclick="mulaiRekam()">🎤 Rekam VN</button>
+                <button class="btn-act btn-resep" onclick="buatResep()">👩‍🍳 Buat Resep</button>
+                <button class="btn-act btn-gambar" onclick="buatGambarKue()">🎂 Gambar Kue</button>
+            </div>
+            <div id="output"></div>
+        </div>
+    </div>
+
+    <div id="viewPanduan" class="hidden">
+        <div class="hero">
+            <h1>Panduan Dasar Baking</h1>
+            <p>Referensi cepat takaran dan fungsi bahan utama sebelum kamu mulai memanggang kue.</p>
+        </div>
+        <div class="catalog-card">
+            <h3>🌾 Jenis Tepung Terigu</h3>
+            <p>Protein Rendah: Cocok untuk kue kering (nastar, kastengel) agar renyah. Protein Sedang: Serbaguna untuk bolu dan brownies. Protein Tinggi: Khusus roti dan donat.</p>
+        </div>
+        <div class="catalog-card">
+            <h3>🥄 Konversi Takaran Sendok</h3>
+            <p>1 sdm Tepung Terigu = 10 gram | 1 sdm Gula Pasir = 15 gram | 1 sdm Mentega = 15 gram | 1 sdt Baking Powder = 4 gram</p>
+        </div>
+        <div class="catalog-card">
+            <h3>🔥 Suhu Oven Standar</h3>
+            <p>Kue Kering: 140C - 150C | Bolu / Sponge Cake: 170C - 180C | Roti Manis: 180C - 190C</p>
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="bukaHalaman('asisten')">Mulai Tanya Chef AI</button>
+    </div>
+
+    <div class="footer">UAS Pengantar Big Data &bull; Dapur Ainin AI</div>
+</div>
+<script>
+    function bukaHalaman(halaman) {
+        document.getElementById('viewBeranda').classList.toggle('hidden', halaman !== 'beranda');
+        document.getElementById('viewAsisten').classList.toggle('hidden', halaman !== 'asisten');
+        document.getElementById('viewPanduan').classList.toggle('hidden', halaman !== 'panduan');
+
+        document.getElementById('tabBeranda').classList.toggle('active', halaman === 'beranda');
+        document.getElementById('tabAsisten').classList.toggle('active', halaman === 'asisten');
+        document.getElementById('tabPanduan').classList.toggle('active', halaman === 'panduan');
+
+        if (halaman === 'asisten') {
+            document.getElementById('promptInput').focus();
+        }
+    }
+
+    function pilihContoh(teks) {
+        bukaHalaman('asisten');
+        if (teks.toLowerCase().startsWith('buat gambar:')) {
+            document.getElementById('promptInput').value = teks.replace(/buat gambar:/i, '').trim();
+            buatGambarKue();
+        } else {
+            document.getElementById('promptInput').value = teks;
+            buatResep();
+        }
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    let sedangMerekam = false;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'id-ID';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+            sedangMerekam = true;
+            document.getElementById('btnMic').classList.add('recording');
+            document.getElementById('btnMic').innerText = "🛑 Stop VN";
+            document.getElementById('status').innerText = "Mendengarkan suara kamu... (Klik Stop VN jika selesai)";
+        };
+
+        recognition.onresult = (event) => {
+            let transkripLengkap = '';
+            for (let i = 0; i < event.results.length; i++) {
+                transkripLengkap += event.results[i][0].transcript;
+            }
+            document.getElementById('promptInput').value = transkripLengkap;
+        };
+
+        recognition.onend = () => {
+            sedangMerekam = false;
+            document.getElementById('btnMic').classList.remove('recording');
+            document.getElementById('btnMic').innerText = "🎤 Rekam VN";
+            const teks = document.getElementById('promptInput').value.trim();
+            if (teks) {
+                document.getElementById('status').innerText = "VN selesai! Chef AI sedang menyiapkan resep...";
+                buatResep();
+            } else {
+                document.getElementById('status').innerText = "Tidak ada suara terdeteksi.";
+            }
+        };
+    }
+
+    function mulaiRekam() {
+        if (!recognition) return;
+        if (sedangMerekam) { recognition.stop(); } else { recognition.start(); }
+    }
+
+    async function buatResep() {
+        const teks = document.getElementById('promptInput').value.trim();
+        const output = document.getElementById('output');
+        if (!teks) return alert("Rekam VN atau ketik pertanyaan resep dulu!");
+
+        output.style.display = "block";
+        output.innerHTML = "⏳ Chef AI sedang meracik resep terbaik untukmu...";
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: teks })
+            });
+            const data = await res.json();
+            output.innerText = data.hasil;
+        } catch (err) {
+            output.innerText = "Gagal terhubung ke server: " + err.message;
+        }
+    }
+
+    function buatGambarKue() {
+        const teks = document.getElementById('promptInput').value.trim();
+        const output = document.getElementById('output');
+        if (!teks) return alert("Sebutkan atau ketik nama kue yang ingin digambar!");
+
+        output.style.display = "block";
+        output.innerHTML = "🎨 Sedang membuat ilustrasi foto kue (tunggu 5-15 detik)...";
+
+        const promptKue = "Delicious homemade bakery cake photography, appetizing, studio lighting: " + teks;
+        const encodedPrompt = encodeURIComponent(promptKue);
+        const randomSeed = Math.floor(Math.random() * 100000);
+        const imageUrl = ["https:/", "image.pollinations.ai", "prompt", encodedPrompt].join("/") + "?width=512&height=512&nologo=true&seed=" + randomSeed;
+
+        const img = new Image();
+        img.src = imageUrl;
+        img.onload = () => {
+            output.innerHTML = `<strong>🎂 Ilustrasi Kue:</strong> "${teks}"<br>`;
+            output.appendChild(img);
+        };
+        img.onerror = () => {
+            output.innerText = "Server pembuat gambar sedang antre. Silakan klik tombol Gambar Kue sekali lagi.";
+        };
+    }
+</script>
+</body>
+</html>
